@@ -515,7 +515,9 @@ pad.addEventListener('pointermove',e=>{
   o.m=max(o.m,hypot(e.clientX-o.x,e.clientY-o.y));o.q.push([e.timeStamp,e.clientX,e.clientY]);while(o.q.length>1&&e.timeStamp-o.q[0][0]>170)o.q.shift();
   const y=e.clientY,dy=o.q[0][2]-y,dx=abs(e.clientX-o.q[0][1]);
   if(!o.arm&&y>o.low+10*k)o.arm=true;o.low=o.arm?y:min(o.low,y);                        // aynı kaydırma ikinci kez zıplatmaz
-  if(o.arm&&dy>40*k&&dy>dx*1.15){o.arm=false;o.low=y;o.up=e.timeStamp;o.q=[[e.timeStamp,e.clientX,y]];S.down=false;jump()}
+  /* yeni dokunuşta kısa bir kaydırma yeter; parmak basılıyken (hızlanma, yön verme) yalnızca uzun, hızlı ve dik kaydırma zıplatır */
+  const held=S.down||e.timeStamp-o.t>300,age=e.timeStamp-o.q[0][0];
+  if(o.arm&&(held?dy>88*k&&dy>dx*2&&dy>age*.5:dy>46*k&&dy>dx*1.3)){o.arm=false;o.low=y;o.up=e.timeStamp;o.q=[[e.timeStamp,e.clientX,y]];S.down=false;jump()}
   if(e.pointerId!==pid)return;const d=e.clientX-lx;lx=e.clientX;S.tx=clamp(S.tx+d*2*LIM/(min(innerWidth,520)*.52),-LIM,LIM)});
 const up=e=>{const o=P0.get(e.pointerId);if(o&&e.type==='pointerup'&&o.m<14&&e.timeStamp-o.t<240)lastTap=o.t+0>lastTap?e.timeStamp:lastTap;P0.delete(e.pointerId);if(e.pointerId===pid){pid=null;S.down=false}};pad.addEventListener('pointerup',up);pad.addEventListener('pointercancel',up);
 addEventListener('contextmenu',e=>e.preventDefault());
