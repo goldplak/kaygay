@@ -161,7 +161,7 @@ function populate(s0){
   while(bagS<end){
     const s=bagS,r=R(),hard=clamp(s/3000,0,1),q=max(1,vel(s)/21),gate=s>ZL/2&&(s%ZL>ZL-TN-10||s%ZL<18); // q: hız arttıkça aralık da açılır
     if(gate){if(s%ZL>ZL-TN+45&&s%ZL<ZL-20&&R()<.4)line(4,s,pick([-2.4,0,2.4]),2.6);bagS+=28;continue}
-    if(s-lastPow>480*q){lastPow=s;const sh=!S.sh&&s-lastSh>1400*q&&R()<.75;if(sh)lastSh=s;item(sh?'shield':'magnet',s,rr(-2.6,2.6),1.05);bagS+=20*q}
+    if(s-lastPow>480*q){lastPow=s;const sh=!S.sh&&s-lastSh>700*q;if(sh)lastSh=s;item(sh?'shield':'magnet',s,rr(-2.6,2.6),1.05);bagS+=20*q}
     else if(r<.16){const x=pick([-2.6,0,2.6]);line(5,s,x,2.5);item(pick(['cone','bar']),s+6,x>1?0:x+2.7);bagS+=28*q}
     else if(r<.24){const f=pick([-1,1]);for(let i=0;i<8;i++)item('coin',s+i*2.8,f*2.7*sin(i*.6),.75);bagS+=34*q}
     else if(r<.62){const free=floor(R()*3),k=pick(['bar','rock','log','cone']),pay=R()<.38;for(let i=0;i<3;i++){const x=(i-1)*2.75;if(i===free){if(pay)line(3,s-1,x,2.4)}else if(i!==2-free||R()<.45+hard*.5)item(k,s,x)}bagS+=mix(29,24,hard)*q}
@@ -374,7 +374,7 @@ function reset(from=6){
   S={s:from,x:0,tx:0,vx:0,h:0,vy:0,air:false,airT:0,v:11,hp:3+lvl.hp,mhp:3+lvl.hp,coins:0,stage:0,tr:null,got:[],alt:0,ramp:0,load:0,rest:0,want:null,comp:0,low:0,down:false,lv:0,cv:0,cvT:0,push:0,wx:'acik',wxS:from+110,wxZ:floor(from/ZL),pts:0,tricks:0,mul:0,slow:0,mag:0,sh:0,heartS:1e9,heartN:0,boost:0,inv:0,wob:0,zone:floor(from/ZL),dead:0};
   while(nextC*CL<S.s+VIEW)buildChunk(nextC++);
   Object.assign(W3.wx,WX.acik);W3.wetness=0;look=null;tilt.position.set(0,0,0);board.position.set(0,0,0);board.rotation.set(0,0,0);man.position.set(0,0,0);man.rotation.set(0,0,0);hud(true)}
-const KMH=2.6,XMAX=10;
+const KMH=3.6,XMAX=10;
 const heart=o=>`<svg class="${o?'':'off'}" width="24" height="22" viewBox="0 0 24 22"><path d="M12 21C3 14 1 10 1 6.500A5.800 5.800 0 0 1 12 4a5.800 5.800 0 0 1 11 2.500C23 10 21 14 12 21z" fill="${o?'#ff5064':'#15323a'}" stroke="#fff" stroke-width="1.600"/></svg>`;
 let hk='',hn=0;const seen={},put=(id,v)=>{if(seen[id]!==v){seen[id]=v;$(id).textContent=v}};
 function hud(f){
@@ -407,7 +407,7 @@ function step(dt){
   if(!dead){ // yanal hareketin ağırlığı var: hızlanır, savrulur, toparlar
     const sl=S.slip||0,kk=S.air?34:mix(98,34,sl),cc=S.air?9:mix(16.5,7,sl);S.lv+=((S.tx-S.x)*kk-S.lv*cc)*dt;S.x+=S.lv*dt;if(abs(S.x)>LIM){S.x=clamp(S.x,-LIM,LIM);S.lv*=.2}S.vx=mix(S.vx,S.lv,1-exp(-dt*16))}else S.vx*=.9;
   S.mag=max(0,S.mag-dt);S.boost=max(0,S.boost-dt);S.inv=max(0,S.inv-dt);S.wob=max(0,S.wob-dt*1.1);shake=max(0,shake-dt*2.6);tCoin-=dt;if(tCoin<0)pitchN=0;
-  if(S.mul){S.slow=S.v*KMH<150?S.slow+dt:0;if(S.slow>3)S.mul=S.slow=0} // 3 saniye 150'nin altında kalınca çarpan biter
+  if(S.mul){S.slow=S.v*KMH<150?S.slow+dt:0;if(S.slow>6)S.mul=S.slow=0} // 6 saniye 150'nin altında kalınca çarpan biter
   if(S.load>0){S.load-=dt;if(S.load<=0)launch()}S.comp=max(0,S.comp-dt*2.6);
   if(S.air){S.airT+=dt;S.vy-=(S.vy<0&&!S.tr&&deckK()==='wing'?13:19)*dt;S.h+=S.vy*dt;
     if(S.tr){S.tr.t+=dt/S.tr.dur;if(S.tr.t>=1){S.got.push(S.tr.d);S.tr=null}}
@@ -428,7 +428,7 @@ function step(dt){
       if(it.t==='magnet'){S.mag=7+lvl.mag*2;toast('Mıknatıs')}else if(it.t==='shield'){S.sh=1+lvl.sh;toast('Kalkan')}else if(S.hp<S.mhp)quiz()}}
     else if(it.s<=S.s+.8&&!dead){const[hw,hh]=HIT[it.t];
       if(dx<hw&&S.h<hh){it.touch=1;hit(it)}
-      else if(it.s<S.s-.6&&!it.near){it.near=1;if(!it.touch&&!auto&&S.air&&!S.ramp&&S.h>=hh&&dx<hw){S.pts+=40;toast('Üstünden atladın','+40')}if(!it.touch&&!auto&&S.h<hh&&dx<hw+.5&&S.inv<=0){S.pts+=25;const km=floor(S.v*KMH);if(!tut&&km>=150){S.mul=min(XMAX,S.mul+(km>=200?2:1));toast('Kıl payı!','Altın x'+S.mul);const e=$('mult');e.classList.remove('up');void e.offsetWidth;e.classList.add('up')}else toast('Kıl payı!','+25');snd('near',S.mul)}}}}
+      else if(it.s<S.s-.6&&!it.near){it.near=1;if(!it.touch&&!auto&&S.air&&!S.ramp&&S.h>=hh&&dx<hw){S.pts+=40;toast('Üstünden atladın','+40')}if(!it.touch&&!auto&&S.h<hh&&dx<hw+1&&S.inv<=0){S.pts+=25;const km=floor(S.v*KMH);if(!tut&&km>=150){S.mul=min(XMAX,S.mul+(km>=200?2:1));toast('Kıl payı!','Altın x'+S.mul);const e=$('mult');e.classList.remove('up');void e.offsetWidth;e.classList.add('up')}else toast('Kıl payı!','+25');snd('near',S.mul)}}}}
   /* kalp hemen gelmez: ilk can kaybından 700-1000 m sonra tek bir tane çıkar, sonraki en erken 1,5 km ileridedir. Kaç can gittiği bunu değiştirmez */
   if(S.hp>=S.mhp)S.heartS=1e9;
   else if(mode==='play'&&S.s>S.heartS&&!items.some(i=>i.t==='heart'&&!i.done)){
